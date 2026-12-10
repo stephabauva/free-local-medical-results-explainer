@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mes résultats, expliqués simplement</title>
+<title data-i18n="title">Mes résultats, expliqués simplement</title>
 <style>
   :root { --bg:#f6f4ef; --card:#fff; --ink:#1f2328; --muted:#6a6f76; --line:#e4e0d6;
           --accent:#2f6f5e; --high:#b5462f; --low:#2d63a8; --ok:#2f7a45; --unk:#8a7a3a; }
@@ -49,81 +49,124 @@
 </head>
 <body>
 <main>
-  <h1>Mes résultats, expliqués simplement</h1>
-  <p class="sub">Déposez un PDF ou une capture d'écran. Tout reste sur ce Mac : rien n'est envoyé sur Internet.</p>
+  <h1 data-i18n="title">Mes résultats, expliqués simplement</h1>
+  <p class="sub" data-i18n="sub">Déposez un PDF ou une capture d'écran. Tout reste sur ce Mac : rien n'est envoyé sur Internet.</p>
 
   <section class="card">
-    <div id="drop" tabindex="0" role="button" aria-label="Choisir des fichiers">
-      <strong>Choisir des fichiers</strong> ou les glisser ici<br>
+    <div id="drop" tabindex="0" role="button" data-i18n-aria="choose">
+      <strong data-i18n="choose">Choisir des fichiers</strong> <span data-i18n="drag">ou les glisser ici</span><br>
       <span class="note">PDF, PNG, JPG, HEIC</span>
     </div>
     <input id="picker" type="file" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.heic,.heif" hidden>
     <ul id="files"></ul>
     <div class="row">
-      <button id="go" disabled>Expliquer</button>
-      <label>Langue <select id="lang"><option value="fr">Français</option><option value="en">English</option></select></label>
-      <span id="status"><span class="dot"></span>Vérification de LM Studio…</span>
+      <button id="go" disabled data-i18n="go">Expliquer</button>
+      <label><span data-i18n="lang">Langue</span> <select id="lang"><option value="fr">Français</option><option value="en">English</option></select></label>
+      <span id="status"><span class="dot"></span><span data-i18n="checking">Vérification de LM Studio…</span></span>
     </div>
   </section>
 
   <section class="card" id="progress" hidden>
-    <h2>Progression</h2>
+    <h2 data-i18n="progress">Progression</h2>
     <pre id="log"></pre>
   </section>
 
   <section class="card" id="explainCard" hidden>
-    <h2>Explication</h2>
+    <h2 data-i18n="explanation">Explication</h2>
     <div id="explanation"></div>
     <p class="note" id="explainedBy"></p>
   </section>
 
   <section class="card" id="adviceCard" hidden>
-    <h2>Conseils du laboratoire qui s'appliquent à vos résultats</h2>
+    <h2 data-i18n="advice">Conseils du laboratoire qui s'appliquent à vos résultats</h2>
     <div id="advice"></div>
-    <p class="note">Repris tels quels du compte-rendu : le laboratoire les donne selon vos valeurs.</p>
+    <p class="note" data-i18n="adviceNote">Repris tels quels du compte-rendu : le laboratoire les donne selon vos valeurs.</p>
   </section>
 
   <section class="card" id="tableCard" hidden>
-    <h2>Valeurs lues dans le document</h2>
+    <h2 data-i18n="values">Valeurs lues dans le document</h2>
     <table>
-      <thead><tr><th>Analyse</th><th>Valeur</th><th>Référence</th><th>État</th></tr></thead>
+      <thead><tr><th data-i18n="thTest">Analyse</th><th data-i18n="thValue">Valeur</th><th data-i18n="thRef">Référence</th><th data-i18n="thState">État</th></tr></thead>
       <tbody id="rows"></tbody>
     </table>
     <p class="note" id="ignored"></p>
-    <p class="note">Vérifiez toujours les chiffres avec le document original : la lecture automatique peut se tromper.</p>
+    <p class="note" data-i18n="verify">Vérifiez toujours les chiffres avec le document original : la lecture automatique peut se tromper.</p>
   </section>
 
   <section class="card" id="chatCard" hidden>
-    <h2>Poser une question sur ces résultats</h2>
+    <h2 data-i18n="ask">Poser une question sur ces résultats</h2>
     <div id="chat"></div>
     <form id="ask" class="row">
-      <input id="q" autocomplete="off" placeholder="Ex. : la ferritine basse, c'est grave ?" style="flex:1;min-width:220px;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)">
-      <button>Envoyer</button>
+      <input id="q" autocomplete="off" data-i18n-ph="askPh" placeholder="Ex. : la ferritine basse, c'est grave ?" style="flex:1;min-width:220px;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)">
+      <button data-i18n="send">Envoyer</button>
     </form>
   </section>
 
-  <p class="note">Cet outil aide à comprendre, il ne remplace pas l'avis d'un médecin.</p>
+  <p class="note" data-i18n="disclaimer">Cet outil aide à comprendre, il ne remplace pas l'avis d'un médecin.</p>
 </main>
 <script>
 const $ = s => document.querySelector(s);
 let chosen = [], currentJob = null, history = [];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const LABEL = {normal:"normal", high:"élevé", low:"bas", unclear:"sans référence", finding:"constat",
-  negative:"négatif", positive:"positif", borderline:"douteux", not_protected:"non protégé", protected:"protégé", other:"voir labo"};
+const I18N = {
+  fr: {title:"Mes résultats, expliqués simplement",
+       sub:"Déposez un ou plusieurs PDF, captures d'écran ou photos. Tout reste sur ce Mac : rien n'est envoyé sur Internet.",
+       choose:"Choisir des fichiers", drag:"ou les glisser ici", go:"Expliquer", lang:"Langue", progress:"Progression",
+       explanation:"Explication", advice:"Conseils du laboratoire qui s'appliquent à vos résultats",
+       adviceNote:"Repris tels quels du compte-rendu : le laboratoire les donne selon vos valeurs.",
+       values:"Valeurs lues dans le document", thTest:"Analyse", thValue:"Valeur", thRef:"Référence", thState:"État",
+       verify:"Vérifiez toujours les chiffres avec le document original : la lecture automatique peut se tromper.",
+       ask:"Poser une question sur ces résultats", askPh:"Ex. : la ferritine basse, c'est grave ?", send:"Envoyer",
+       disclaimer:"Cet outil aide à comprendre, il ne remplace pas l'avis d'un médecin.",
+       checking:"Vérification de LM Studio…", lmOff:"LM Studio ne répond pas (lancez-le)", noReader:"Modèle de lecture manquant",
+       ready:"Prêt", noChecker:" (sans MedGemma)", serverOff:"Serveur local arrêté", kb:"Ko", sending:"Envoi au serveur local…",
+       writtenBy:"Rédigé localement par ", ignored:n => `${n} lecture(s) écartée(s) : la valeur n'était pas imprimée sur la même ligne que son nom.`,
+       error:"Erreur : ", check:"à vérifier",
+       status:{normal:"normal", high:"élevé", low:"bas", unclear:"sans référence", finding:"constat", negative:"négatif",
+               positive:"positif", borderline:"douteux", not_protected:"non protégé", protected:"protégé", other:"voir labo"}},
+  en: {title:"My results, explained simply",
+       sub:"Drop one or more PDFs, screenshots or photos. Everything stays on this Mac: nothing is sent to the internet.",
+       choose:"Choose files", drag:"or drag them here", go:"Explain", lang:"Language", progress:"Progress",
+       explanation:"Explanation", advice:"The lab's advice that applies to your results",
+       adviceNote:"Quoted as is from the report: the lab gives this advice based on your values.",
+       values:"Values read in the document", thTest:"Test", thValue:"Value", thRef:"Reference", thState:"Status",
+       verify:"Always check the numbers against the original document: automatic reading can make mistakes.",
+       ask:"Ask a question about these results", askPh:"E.g. is low ferritin serious?", send:"Send",
+       disclaimer:"This tool helps you understand; it does not replace a doctor's advice.",
+       checking:"Checking LM Studio…", lmOff:"LM Studio is not responding (start it)", noReader:"Reader model missing",
+       ready:"Ready", noChecker:" (without MedGemma)", serverOff:"Local server stopped", kb:"KB", sending:"Sending to the local server…",
+       writtenBy:"Written locally by ", ignored:n => `${n} reading(s) set aside: the value was not printed on the same row as its name.`,
+       error:"Error: ", check:"to check",
+       status:{normal:"normal", high:"high", low:"low", unclear:"no reference", finding:"finding", negative:"negative",
+               positive:"positive", borderline:"borderline", not_protected:"not protected", protected:"protected", other:"see lab"}},
+};
+let L = localStorage.getItem("lang") || (navigator.language.startsWith("fr") ? "fr" : "en");
+const T = k => I18N[L][k];
+let lastJob = null;
+function applyLang() {
+  document.documentElement.lang = L;
+  $("#lang").value = L;
+  document.querySelectorAll("[data-i18n]").forEach(e => e.textContent = T(e.dataset.i18n));
+  document.querySelectorAll("[data-i18n-ph]").forEach(e => e.placeholder = T(e.dataset.i18nPh));
+  document.querySelectorAll("[data-i18n-aria]").forEach(e => e.setAttribute("aria-label", T(e.dataset.i18nAria)));
+  setFiles(chosen);
+  checkStatus();
+  if (lastJob) render(lastJob);
+}
 
 async function checkStatus() {
   try {
     const s = await (await fetch("/api/status")).json();
     const has = k => (s.models || []).some(m => m.key.toLowerCase().includes(k.toLowerCase()));
-    if (!s.lmstudio) $("#status").innerHTML = '<span class="dot off"></span>LM Studio ne répond pas (lancez-le)';
-    else if (!has(s.reader)) $("#status").innerHTML = '<span class="dot off"></span>Modèle de lecture manquant';
-    else $("#status").innerHTML = '<span class="dot on"></span>Prêt' + (has(s.checker) ? "" : " (sans MedGemma)");
-  } catch { $("#status").innerHTML = '<span class="dot off"></span>Serveur local arrêté'; }
+    if (!s.lmstudio) $("#status").innerHTML = '<span class="dot off"></span>' + T("lmOff");
+    else if (!has(s.reader)) $("#status").innerHTML = '<span class="dot off"></span>' + T("noReader");
+    else $("#status").innerHTML = '<span class="dot on"></span>' + T("ready") + (has(s.checker) ? "" : T("noChecker"));
+  } catch { $("#status").innerHTML = '<span class="dot off"></span>' + T("serverOff"); }
 }
 
 function setFiles(list) {
   chosen = [...list];
-  $("#files").innerHTML = chosen.map(f => `<li>${esc(f.name)} · ${(f.size/1024).toFixed(0)} Ko</li>`).join("");
+  $("#files").innerHTML = chosen.map(f => `<li>${esc(f.name)} · ${(f.size/1024).toFixed(0)} ${T("kb")}</li>`).join("");
   $("#go").disabled = !chosen.length;
 }
 const drop = $("#drop");
@@ -140,7 +183,7 @@ const b64 = f => new Promise((ok, ko) => { const r = new FileReader();
 $("#go").onclick = async () => {
   $("#go").disabled = true;
   ["#explainCard", "#tableCard", "#adviceCard"].forEach(s => $(s).hidden = true);
-  $("#progress").hidden = false; $("#log").textContent = "Envoi au serveur local…";
+  $("#progress").hidden = false; $("#log").textContent = T("sending");
   const files = await Promise.all(chosen.map(async f => ({name: f.name, data: await b64(f)})));
   const {job} = await (await fetch("/api/analyze", {method:"POST", headers:{"Content-Type":"application/json"},
                          body: JSON.stringify({files, lang: $("#lang").value})})).json();
@@ -149,26 +192,26 @@ $("#go").onclick = async () => {
     $("#log").textContent = j.log.map(l => `${l.t}  ${l.msg}`).join("\n");
     if (j.status === "running") return setTimeout(poll, 1500);
     $("#go").disabled = false; checkStatus();
-    if (j.status === "done") { currentJob = job; history = []; $("#chat").innerHTML = ""; render(j); }
+    if (j.status === "done") { lastJob = j; currentJob = job; history = []; $("#chat").innerHTML = ""; render(j); }
   };
   poll();
 };
 
 function render(j) {
   $("#explanation").textContent = j.explanation;
-  $("#explainedBy").textContent = "Rédigé localement par " + j.explained_by;
+  $("#explainedBy").textContent = T("writtenBy") + j.explained_by;
   $("#rows").innerHTML = j.results.map(r => `<tr>
     <td>${esc(r.name)}${r.flag_in_report ? ` <span class="src">(${esc(r.flag_in_report)})</span>` : ""}</td>
     <td class="num">${esc(r.value)} ${esc(r.unit)}</td>
     <td>${esc(r.band_meaning || r.reference_range) || "—"}${r.range_source && r.range_source !== "lab"
           ? `<div class="src">${esc(r.range_source)}</div>` : ""}</td>
-    <td><span class="pill ${r.ai_range ? "unclear" : esc(r.status || "unclear")}">${(LABEL[r.status] || "à vérifier") + (r.ai_range ? " ?" : "")}</span></td></tr>`).join("");
+    <td><span class="pill ${r.ai_range ? "unclear" : esc(r.status || "unclear")}">${(T("status")[r.status] || T("check")) + (r.ai_range ? " ?" : "")}</span></td></tr>`).join("");
   const adv = j.advice || [];
   $("#advice").innerHTML = adv.map(a => `<p><strong>${esc(a.condition)}</strong> <span class="src">(${esc(a.your_result)})</span><br>
     ${esc(a.interpretation)}${a.interpretation && a.advice ? " — " : ""}${esc(a.advice)}</p>`).join("");
   $("#adviceCard").hidden = !adv.length;
   $("#ignored").textContent = (j.ignored || []).length
-    ? `${j.ignored.length} lecture(s) écartée(s) : la valeur n'était pas imprimée sur la même ligne que son nom.` : "";
+    ? T("ignored")(j.ignored.length) : "";
   $("#explainCard").hidden = $("#tableCard").hidden = $("#chatCard").hidden = false;
 }
 function bubble(role, text) {
@@ -182,10 +225,11 @@ $("#ask").onsubmit = async e => {
   const wait = bubble("assistant", "…");
   const r = await (await fetch("/api/chat", {method:"POST", headers:{"Content-Type":"application/json"},
                    body: JSON.stringify({job: currentJob, messages: history, lang: $("#lang").value})})).json();
-  wait.textContent = r.answer || ("Erreur : " + r.error);
+  wait.textContent = r.answer || (T("error") + r.error);
   if (r.answer) history.push({role:"assistant", content:r.answer});
 };
-checkStatus();
+$("#lang").onchange = e => { L = e.target.value; localStorage.setItem("lang", L); applyLang(); };
+applyLang();
 </script>
 </body>
 </html>

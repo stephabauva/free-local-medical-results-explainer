@@ -816,6 +816,8 @@ def run_job(job, files, lang):
 
             for r in results:
                 if evaluate_bands(r):
+                    if lang == "en":
+                        r["band_meaning"] = r["band_meaning"].replace("seuil non atteint : ", "threshold not reached: ")
                     continue
                 if r["reference_range"]:
                     r["status"] = compare_with_range(r["value"], r["reference_range"]) or "unclear"
@@ -901,7 +903,8 @@ def answer_question(body):
     """Follow-up chat about one analysed document set."""
     job = JOBS.get(body.get("job", ""))
     if not job or job.get("status") != "done":
-        return {"error": "Analysez d'abord un document."}
+        return {"error": "Analysez d'abord un document." if body.get("lang", "fr") == "fr"
+                else "Analyse a document first."}
     lang = body.get("lang", "fr")
     system = (f"You answer questions about the person's own medical results, in {LANG[lang]}, "
               "in the simplest words, in 3 to 6 short sentences: what the test measures, what the value means here, "
