@@ -3,6 +3,8 @@
 Upload French lab reports (PDF, screenshots, photos) and get a plain-language explanation of your results,
 in **English or French** (switch at any time in the app).
 
+![The app's home screen in English](docs/screenshot.png)
+
 ## Private by design
 
 Medical results are among your most sensitive data. This app never lets them leave your Mac:
