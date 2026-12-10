@@ -1,0 +1,10 @@
+{
+  "lmstudio_url": "http://127.0.0.1:1234",
+  "reader_model": "qwen3-vl-8b-instruct-mlx",
+  "checker_model": "medgemma-1.5-4b-it",
+  "reader_context": 16384,
+  "checker_context": 8192,
+  "pages_per_call": 1,
+  "max_image_side": 1600,
+  "port": 8765
+}

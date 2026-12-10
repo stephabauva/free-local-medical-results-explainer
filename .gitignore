@@ -1,0 +1,16 @@
+# Allow-list: only the app's own files are ever committed. Never medical data.
+*
+!.gitignore
+!README.md
+!requirements.txt
+!config.json
+!server.py
+!index.html
+!start.command
+!stop.command
+!setup.command
+!tools/
+!tools/ocr.swift
+!samples/
+!samples/exemple-bilan-fictif.pdf
+!samples/exemple-capture.png

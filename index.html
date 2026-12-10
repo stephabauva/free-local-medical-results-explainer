@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mes résultats, expliqués simplement</title>
+<style>
+  :root { --bg:#f6f4ef; --card:#fff; --ink:#1f2328; --muted:#6a6f76; --line:#e4e0d6;
+          --accent:#2f6f5e; --high:#b5462f; --low:#2d63a8; --ok:#2f7a45; --unk:#8a7a3a; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#161817; --card:#1f2221; --ink:#e9e6df; --muted:#9aa09c; --line:#323633;
+            --accent:#6fbfa6; --high:#f08a72; --low:#7fb0f0; --ok:#78c98d; --unk:#d6c47a; } }
+  * { box-sizing:border-box }
+  body { margin:0; background:var(--bg); color:var(--ink);
+         font:16px/1.55 -apple-system, "SF Pro Text", system-ui, sans-serif; }
+  main { max-width:880px; margin:0 auto; padding:40px 20px 80px; }
+  h1 { font-size:28px; margin:0 0 4px; letter-spacing:-.01em }
+  .sub { color:var(--muted); margin:0 0 24px }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px; margin-bottom:18px }
+  #drop { border:2px dashed var(--line); border-radius:12px; padding:34px; text-align:center; cursor:pointer;
+          transition:border-color .15s, background .15s }
+  #drop.over, #drop:hover { border-color:var(--accent) }
+  #drop strong { color:var(--accent) }
+  #files { margin:12px 0 0; padding:0; list-style:none; color:var(--muted); font-size:14px }
+  .row { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-top:16px }
+  button { background:var(--accent); color:#fff; border:0; border-radius:10px; padding:11px 20px;
+           font:inherit; font-weight:600; cursor:pointer }
+  button:disabled { opacity:.45; cursor:default }
+  select { font:inherit; padding:9px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--ink) }
+  #status { font-size:13px; color:var(--muted) }
+  .dot { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px; background:var(--unk) }
+  .dot.on { background:var(--ok) } .dot.off { background:var(--high) }
+  #log { font:13px/1.6 ui-monospace, Menlo, monospace; color:var(--muted); white-space:pre-wrap; margin:0 }
+  h2 { font-size:18px; margin:0 0 12px }
+  #explanation { white-space:pre-wrap }
+  .msg { white-space:pre-wrap; padding:10px 12px; border-radius:10px; margin:0 0 8px }
+  .msg.user { background:var(--bg); margin-left:15% } .msg.assistant { border:1px solid var(--line); margin-right:15% }
+  table { width:100%; border-collapse:collapse; font-size:14px }
+  th, td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); vertical-align:top }
+  th { color:var(--muted); font-weight:500 }
+  td.num { font-variant-numeric:tabular-nums; white-space:nowrap }
+  .pill { font-size:12px; font-weight:600; padding:2px 8px; border-radius:99px; border:1px solid currentColor }
+  .positive, .borderline, .not_protected { color:var(--high) } .negative, .protected { color:var(--ok) } .other { color:var(--unk) }
+  .high { color:var(--high) } .low { color:var(--low) } .normal { color:var(--ok) } .unclear, .finding { color:var(--unk) }
+  .src { font-size:12px; color:var(--muted) }
+  .note { font-size:13px; color:var(--muted) }
+  [hidden] { display:none !important }
+</style>
+</head>
+<body>
+<main>
+  <h1>Mes résultats, expliqués simplement</h1>
+  <p class="sub">Déposez un PDF ou une capture d'écran. Tout reste sur ce Mac : rien n'est envoyé sur Internet.</p>
+
+  <section class="card">
+    <div id="drop" tabindex="0" role="button" aria-label="Choisir des fichiers">
+      <strong>Choisir des fichiers</strong> ou les glisser ici<br>
+      <span class="note">PDF, PNG, JPG, HEIC</span>
+    </div>
+    <input id="picker" type="file" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.heic,.heif" hidden>
+    <ul id="files"></ul>
+    <div class="row">
+      <button id="go" disabled>Expliquer</button>
+      <label>Langue <select id="lang"><option value="fr">Français</option><option value="en">English</option></select></label>
+      <span id="status"><span class="dot"></span>Vérification de LM Studio…</span>
+    </div>
+  </section>
+
+  <section class="card" id="progress" hidden>
+    <h2>Progression</h2>
+    <pre id="log"></pre>
+  </section>
+
+  <section class="card" id="explainCard" hidden>
+    <h2>Explication</h2>
+    <div id="explanation"></div>
+    <p class="note" id="explainedBy"></p>
+  </section>
+
+  <section class="card" id="adviceCard" hidden>
+    <h2>Conseils du laboratoire qui s'appliquent à vos résultats</h2>
+    <div id="advice"></div>
+    <p class="note">Repris tels quels du compte-rendu : le laboratoire les donne selon vos valeurs.</p>
+  </section>
+
+  <section class="card" id="tableCard" hidden>
+    <h2>Valeurs lues dans le document</h2>
+    <table>
+      <thead><tr><th>Analyse</th><th>Valeur</th><th>Référence</th><th>État</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p class="note" id="ignored"></p>
+    <p class="note">Vérifiez toujours les chiffres avec le document original : la lecture automatique peut se tromper.</p>
+  </section>
+
+  <section class="card" id="chatCard" hidden>
+    <h2>Poser une question sur ces résultats</h2>
+    <div id="chat"></div>
+    <form id="ask" class="row">
+      <input id="q" autocomplete="off" placeholder="Ex. : la ferritine basse, c'est grave ?" style="flex:1;min-width:220px;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)">
+      <button>Envoyer</button>
+    </form>
+  </section>
+
+  <p class="note">Cet outil aide à comprendre, il ne remplace pas l'avis d'un médecin.</p>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+let chosen = [], currentJob = null, history = [];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LABEL = {normal:"normal", high:"élevé", low:"bas", unclear:"sans référence", finding:"constat",
+  negative:"négatif", positive:"positif", borderline:"douteux", not_protected:"non protégé", protected:"protégé", other:"voir labo"};
+
+async function checkStatus() {
+  try {
+    const s = await (await fetch("/api/status")).json();
+    const has = k => (s.models || []).some(m => m.key.toLowerCase().includes(k.toLowerCase()));
+    if (!s.lmstudio) $("#status").innerHTML = '<span class="dot off"></span>LM Studio ne répond pas (lancez-le)';
+    else if (!has(s.reader)) $("#status").innerHTML = '<span class="dot off"></span>Modèle de lecture manquant';
+    else $("#status").innerHTML = '<span class="dot on"></span>Prêt' + (has(s.checker) ? "" : " (sans MedGemma)");
+  } catch { $("#status").innerHTML = '<span class="dot off"></span>Serveur local arrêté'; }
+}
+
+function setFiles(list) {
+  chosen = [...list];
+  $("#files").innerHTML = chosen.map(f => `<li>${esc(f.name)} · ${(f.size/1024).toFixed(0)} Ko</li>`).join("");
+  $("#go").disabled = !chosen.length;
+}
+const drop = $("#drop");
+drop.onclick = () => $("#picker").click();
+drop.onkeydown = e => { if (e.key === "Enter" || e.key === " ") $("#picker").click(); };
+$("#picker").onchange = e => setFiles(e.target.files);
+["dragenter","dragover"].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add("over"); }));
+["dragleave","drop"].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove("over"); }));
+drop.addEventListener("drop", e => setFiles(e.dataTransfer.files));
+
+const b64 = f => new Promise((ok, ko) => { const r = new FileReader();
+  r.onload = () => ok(r.result.split(",")[1]); r.onerror = ko; r.readAsDataURL(f); });
+
+$("#go").onclick = async () => {
+  $("#go").disabled = true;
+  ["#explainCard", "#tableCard", "#adviceCard"].forEach(s => $(s).hidden = true);
+  $("#progress").hidden = false; $("#log").textContent = "Envoi au serveur local…";
+  const files = await Promise.all(chosen.map(async f => ({name: f.name, data: await b64(f)})));
+  const {job} = await (await fetch("/api/analyze", {method:"POST", headers:{"Content-Type":"application/json"},
+                         body: JSON.stringify({files, lang: $("#lang").value})})).json();
+  const poll = async () => {
+    const j = await (await fetch("/api/jobs/" + job)).json();
+    $("#log").textContent = j.log.map(l => `${l.t}  ${l.msg}`).join("\n");
+    if (j.status === "running") return setTimeout(poll, 1500);
+    $("#go").disabled = false; checkStatus();
+    if (j.status === "done") { currentJob = job; history = []; $("#chat").innerHTML = ""; render(j); }
+  };
+  poll();
+};
+
+function render(j) {
+  $("#explanation").textContent = j.explanation;
+  $("#explainedBy").textContent = "Rédigé localement par " + j.explained_by;
+  $("#rows").innerHTML = j.results.map(r => `<tr>
+    <td>${esc(r.name)}${r.flag_in_report ? ` <span class="src">(${esc(r.flag_in_report)})</span>` : ""}</td>
+    <td class="num">${esc(r.value)} ${esc(r.unit)}</td>
+    <td>${esc(r.band_meaning || r.reference_range) || "—"}${r.range_source && r.range_source !== "lab"
+          ? `<div class="src">${esc(r.range_source)}</div>` : ""}</td>
+    <td><span class="pill ${r.ai_range ? "unclear" : esc(r.status || "unclear")}">${(LABEL[r.status] || "à vérifier") + (r.ai_range ? " ?" : "")}</span></td></tr>`).join("");
+  const adv = j.advice || [];
+  $("#advice").innerHTML = adv.map(a => `<p><strong>${esc(a.condition)}</strong> <span class="src">(${esc(a.your_result)})</span><br>
+    ${esc(a.interpretation)}${a.interpretation && a.advice ? " — " : ""}${esc(a.advice)}</p>`).join("");
+  $("#adviceCard").hidden = !adv.length;
+  $("#ignored").textContent = (j.ignored || []).length
+    ? `${j.ignored.length} lecture(s) écartée(s) : la valeur n'était pas imprimée sur la même ligne que son nom.` : "";
+  $("#explainCard").hidden = $("#tableCard").hidden = $("#chatCard").hidden = false;
+}
+function bubble(role, text) {
+  const d = document.createElement("div"); d.className = "msg " + role; d.textContent = text;
+  $("#chat").appendChild(d); return d;
+}
+$("#ask").onsubmit = async e => {
+  e.preventDefault();
+  const q = $("#q").value.trim(); if (!q || !currentJob) return;
+  $("#q").value = ""; bubble("user", q); history.push({role:"user", content:q});
+  const wait = bubble("assistant", "…");
+  const r = await (await fetch("/api/chat", {method:"POST", headers:{"Content-Type":"application/json"},
+                   body: JSON.stringify({job: currentJob, messages: history, lang: $("#lang").value})})).json();
+  wait.textContent = r.answer || ("Erreur : " + r.error);
+  if (r.answer) history.push({role:"assistant", content:r.answer});
+};
+checkStatus();
+</script>
+</body>
+</html>
